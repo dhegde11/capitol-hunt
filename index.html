@@ -626,7 +626,7 @@ function viewPractice() {
    <div class="sec"><div class="card"><div class="kn riddle">${riddleHtml(P.text)}</div></div></div>
    ${pr.done ? `<div class="card"><div class="pad reveal"><div class="kn">${esc(P.canon)}</div><div class="small">${esc(P.explain)}</div></div></div>` : `<form class="sec" data-form="practice"><input id="ans" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Answer" value="${esc(S.draft)}"><button class="btn btn-primary">Check</button></form>${fbHtml()}
    ${pr.mh ? `<div class="card"><div class="pad small">${esc(P.mh)}</div></div>` : ''}${pr.vh ? `<div class="card"><div class="pad kn">${esc(P.vh)}</div></div>` : ''}
-   <div class="btn-row"><button class="btn btn-gray" data-act="prHint" data-arg="mh" ${pr.mh ? 'disabled' : ''}>Meaning</button><button class="btn btn-gray" data-act="prHint" data-arg="vh" ${pr.vh ? 'disabled' : ''}>Letters</button></div>`}
+   <div class="btn-row"><button class="btn btn-gray" data-act="prHint" data-arg="mh" ${pr.mh ? 'disabled' : ''}>Meaning −2</button><button class="btn btn-gray" data-act="prHint" data-arg="vh" ${pr.vh ? 'disabled' : ''}>Letters −1</button></div>`}
    <button class="btn btn-gray" data-act="practiceEnd">Done</button></div>`;
 }
 function viewArrive(t, s) {
