@@ -346,7 +346,7 @@ td.win { color: var(--green); font-weight: 700; }
     if (r.via === 'cancel' || r.via === 'cap') return 0;
     if (r.via === 'moveon') return r.moveIdx <= (r.mf != null ? r.mf : MOVE_FREE) ? 0 : -4;
     return 10 - Math.max(0, cnt(r.kw) - 1) - Math.max(0, cnt(r.dw) - 1)
-      - (r.mh ? 2 : 0) - (r.vh ? 1 : 0) - (r.eng ? 4 : 0) - (r.lh ? 2 : 0) - (r.rv ? 4 : 0);
+      - (r.mh ? 2 : 0) - (r.vh ? 2 : 0) - (r.eng ? 4 : 0) - (r.lh ? 2 : 0) - (r.rv ? 4 : 0);
   }
   // +2 to the first team to complete the round by solving. Move-ons never earn it and never block it.
   function bonus(r, o) {
@@ -399,7 +399,7 @@ const LMS = DATA.landmarks.slice().sort((a, b) => a.name.localeCompare(b.name)).
 const LM = id => LMS.find(l => l.id === id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const mvLab = t => moveOns(t) < FREE ? 'Move on' : 'Move on −4';
-const HB = { mh: 'Meaning −2', vh: 'Letters −1', nh: 'Narrow to 3 −2' };
+const HB = { mh: 'Meaning −2', vh: 'Letters −2', nh: 'Narrow to 3 −2' };
 const hb = (arg, cls) => `<button class="btn ${cls || 'btn-gray'}" data-act="hint" data-arg="${arg}">${HB[arg]}</button>`;
 const reportLink = '<div class="link-row"><button class="btn btn-plain" data-act="problem">Report a problem</button></div>';
 const cnt = m => m ? Object.keys(m).length : 0;
@@ -522,7 +522,7 @@ function rawScore(r) {
   if (!isDone(r)) return null;
   if (r.via === 'cancel') return 0;
   if (r.via === 'moveon') return r.moveIdx <= FREE ? 0 : -4;
-  return 10 - Math.max(0, cnt(r.rk) - 1) - (r.mh ? 2 : 0) - (r.vh ? 1 : 0) - (r.eng ? 4 : 0) - (r.nh ? 2 : 0) - Math.max(0, cnt(r.pw) - 1);
+  return 10 - Math.max(0, cnt(r.rk) - 1) - (r.mh ? 2 : 0) - (r.vh ? 2 : 0) - (r.eng ? 4 : 0) - (r.nh ? 2 : 0) - Math.max(0, cnt(r.pw) - 1);
 }
 function bonus(r, o) { if (!isDone(r) || r.via !== 'solve') return 0; if (!isDone(o) || o.via !== 'solve') return 2; return r.doneAt <= o.doneAt ? 2 : 0; }
 function stopTotal(t, s) { const r = tst(t, s), o = tst(t === 'A' ? 'B' : 'A', s); const v = rawScore(r); return v == null ? null : v + (local() ? (r.via === 'solve' ? 2 : 0) : bonus(r, o)); }
@@ -620,13 +620,13 @@ function viewStart() {
 }
 function viewPractice() {
   const P = V.P; const pr = L.pr || {};
-  const score = 10 - Math.max(0, cnt(pr.rk) - 1) - (pr.mh ? 2 : 0) - (pr.vh ? 1 : 0) - (pr.eng ? 4 : 0);
+  const score = 10 - Math.max(0, cnt(pr.rk) - 1) - (pr.mh ? 2 : 0) - (pr.vh ? 2 : 0) - (pr.eng ? 4 : 0);
   return `<div class="sb"><div class="sb-in"><div class="sb-teams"><div class="tm me"><div class="tm-top"><span class="tm-name">Practice</span></div><div class="tm-score">${pr.done ? score : 10}</div></div><div class="tm"><div class="tm-top"><span class="tm-name">Real game</span></div><div class="tm-score">0</div></div></div></div></div>
    <div class="wrap"><div><h1>Practice</h1></div>
    <div class="sec"><div class="card"><div class="kn riddle">${riddleHtml(P.text)}</div></div></div>
    ${pr.done ? `<div class="card"><div class="pad reveal"><div class="kn">${esc(P.canon)}</div><div class="small">${esc(P.explain)}</div></div></div>` : `<form class="sec" data-form="practice"><input id="ans" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Answer" value="${esc(S.draft)}"><button class="btn btn-primary">Check</button></form>${fbHtml()}
    ${pr.mh ? `<div class="card"><div class="pad small">${esc(P.mh)}</div></div>` : ''}${pr.vh ? `<div class="card"><div class="pad kn">${esc(P.vh)}</div></div>` : ''}
-   <div class="btn-row"><button class="btn btn-gray" data-act="prHint" data-arg="mh" ${pr.mh ? 'disabled' : ''}>Meaning −2</button><button class="btn btn-gray" data-act="prHint" data-arg="vh" ${pr.vh ? 'disabled' : ''}>Letters −1</button></div>`}
+   <div class="btn-row"><button class="btn btn-gray" data-act="prHint" data-arg="mh" ${pr.mh ? 'disabled' : ''}>Meaning −2</button><button class="btn btn-gray" data-act="prHint" data-arg="vh" ${pr.vh ? 'disabled' : ''}>Letters −2</button></div>`}
    ${(L.pr||{}).done ? '<button class="btn btn-gray" data-act="practiceReset">Practice again</button>' : ''}<button class="btn btn-gray" data-act="practiceEnd">Done</button></div>`;
 }
 function viewArrive(t, s) {
@@ -681,7 +681,7 @@ function stopTags(t, s) {
   if (r.via === 'cancel') return [['Cancelled', '']];
   if (r.via === 'moveon') return [r.moveIdx <= FREE ? ['Move on (free)', ''] : ['Move on −4', 'bad']];
   if (!local() && bonus(r, o)) T.push(['+2 first', 'good']); else if (local() && r.via === 'solve') T.push(['+2', 'good']);
-  if (r.mh) T.push(['Meaning −2', 'bad']); if (r.vh) T.push(['Letters −1', 'bad']); if (r.nh) T.push(['Narrow −2', 'bad']); if (r.eng) T.push(['English −4', 'bad']);
+  if (r.mh) T.push(['Meaning −2', 'bad']); if (r.vh) T.push(['Letters −2', 'bad']); if (r.nh) T.push(['Narrow −2', 'bad']); if (r.eng) T.push(['English −4', 'bad']);
   const w = cnt(r.rk); if (w) T.push([`Wrong ×${w} ${w > 1 ? '(−' + (w - 1) + ')' : '(free)'}`, w > 1 ? 'bad' : '']);
   const p = cnt(r.pw); if (p) T.push([`Wrong pick ×${p} ${p > 1 ? '(−' + (p - 1) + ')' : '(free)'}`, p > 1 ? 'bad' : '']);
   return T;
@@ -794,7 +794,7 @@ function rulesSheet() {
   openSheet(`<h2>Rules</h2><div class="card"><div class="pad small">
    Each stop: look around for 2 minutes, solve the riddle, then pick the next landmark from the list.<br><br>
    Each stop starts at 10. Wrong guesses and wrong picks: first free, then −1 each.<br>
-   Meaning hint −2 · Letters hint −1 · English answer −4 · Narrow to 3 −2.<br>
+   Meaning hint −2 · Letters hint −2 · English answer −4 · Narrow to 3 −2.<br>
    First team to finish a stop by solving: +2.<br>
    When the other team finishes a step, you get 5 minutes; then choose English answer / Narrow to 3, or Move on. No choice in 60 seconds moves you on.<br>
    Move on: 3 free (stop = 0), then −4. The answer is always shown.<br>
@@ -838,10 +838,10 @@ document.addEventListener('click', async e => {
     }
     case 'hints': {
       const r = tst(t, s);
-      openSheet(`<h2>Hints</h2>${r.mh ? '' : '<button class="btn btn-gray" data-act="hint" data-arg="mh">Meaning −2</button>'}${r.vh ? '' : '<button class="btn btn-gray" data-act="hint" data-arg="vh">Letters −1</button>'}${r.mh && r.vh ? '<p class="muted">All hints used.</p>' : ''}<button class="btn btn-gray" data-act="closeSheet">Close</button>`); break;
+      openSheet(`<h2>Hints</h2>${r.mh ? '' : '<button class="btn btn-gray" data-act="hint" data-arg="mh">Meaning −2</button>'}${r.vh ? '' : '<button class="btn btn-gray" data-act="hint" data-arg="vh">Letters −2</button>'}${r.mh && r.vh ? '<p class="muted">All hints used.</p>' : ''}<button class="btn btn-gray" data-act="closeSheet">Close</button>`); break;
     }
     case 'hint': {
-      const lab = { mh: ['Meaning', 'English translation of the riddle. −2.'], vh: ['Letters', 'First letter and number of letters. −1.'], nh: ['Narrow to 3', 'Leaves three landmarks to choose from. −2.'] }[arg];
+      const lab = { mh: ['Meaning', 'English translation of the riddle. −2.'], vh: ['Letters', 'First letter and number of letters. −2.'], nh: ['Narrow to 3', 'Leaves three landmarks to choose from. −2.'] }[arg];
       openSheet(`<h2>${lab[0]}?</h2><p class="muted">${lab[1]}</p><button class="btn btn-primary" data-act="buyHint" data-arg="${arg}">Use</button><button class="btn btn-gray" data-act="closeSheet">Cancel</button>`); break;
     }
     case 'buyHint': sheet = null; if (arg === 'nh' && S.sel && !V.O.narrow.includes(S.sel)) S.sel = null; updTeam(t, { st: { [s]: { [arg]: 1 } } }); break;
