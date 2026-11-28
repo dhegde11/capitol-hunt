@@ -627,7 +627,7 @@ function viewPractice() {
    ${pr.done ? `<div class="card"><div class="pad reveal"><div class="kn">${esc(P.canon)}</div><div class="small">${esc(P.explain)}</div></div></div>` : `<form class="sec" data-form="practice"><input id="ans" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Answer" value="${esc(S.draft)}"><button class="btn btn-primary">Check</button></form>${fbHtml()}
    ${pr.mh ? `<div class="card"><div class="pad small">${esc(P.mh)}</div></div>` : ''}${pr.vh ? `<div class="card"><div class="pad kn">${esc(P.vh)}</div></div>` : ''}
    <div class="btn-row"><button class="btn btn-gray" data-act="prHint" data-arg="mh" ${pr.mh ? 'disabled' : ''}>Meaning −2</button><button class="btn btn-gray" data-act="prHint" data-arg="vh" ${pr.vh ? 'disabled' : ''}>Letters −1</button></div>`}
-   <button class="btn btn-gray" data-act="practiceEnd">Done</button></div>`;
+   ${(L.pr||{}).done ? '<button class="btn btn-gray" data-act="practiceReset">Practice again</button>' : ''}<button class="btn btn-gray" data-act="practiceEnd">Done</button></div>`;
 }
 function viewArrive(t, s) {
   const p = prevOf(s); const here = LM(atOf(s)) || {};
@@ -826,6 +826,7 @@ document.addEventListener('click', async e => {
     case 'takeover': updTeam(t, { device: L.dev }); break;
     case 'switch': sheet = null; L.team = null; save(); render(); break;
     case 'practice': L.inPractice = true; save(); V.P = await E.decJSON(DATA.practice.k, DATA.practice.R); S.fb = null; render(); break;
+    case 'practiceReset': L.pr = {}; S.draft = ''; save(); S.fb = null; render(); break;
     case 'practiceEnd': L.inPractice = false; save(); S.fb = null; render(); break;
     case 'prHint': L.pr = L.pr || {}; L.pr[arg] = 1; save(); render(); break;
     case 'survey': {
